@@ -14,13 +14,132 @@
     </style>
   </head>
   <body>
-    <form>
+    <form id="enterDetails">
       <!-- <label for="fsave">Enter save:</label><br>
       <input type="text" id="fsave" name="fsave"><br> -->
       <label for="frawcps">Enter Raw CPS:</label><br>
-      <input type="text" id="frawcps" name="frawcps" value=0><br>
+      <input type="number" id="frawcps" name="frawcps" value=0><br>
       <label for="fbankedcookies">Enter Banked Cookies:</label><br>
-      <input type="text" id="fbankedcookies" name="fbankedcookies" value=0><br>
+      <input type="number" id="fbankedcookies" name="fbankedcookies" value=0><br>
+      <label for="flowbuild">Enter Lowest Building Count:</label><br>
+      <input type="number" id="flowbuild" name="flowbuild" value=0><br>
+      <label for="fgardenlevel">Enter Farm Level:</label><br>
+      <input type="number" id="fgardenlevel" name="fgardenlevel" value=1><br>
+      <label for="hasGS">Has switch?</label><br>
+      <input type="checkbox" id="hasGS" name="hasGS"><br>
+      <label for="fgswitch">Gswitch mult:</label><br>
+      <input type="number" id="fgswitch" name="fgswitch" value=1><br>
+      <label for="hasVEIL">Has veil?</label><br>
+      <input type="checkbox" id="hasVEIL" name="hasVEIL"><br>
+      <label for="fveil">veil mult:</label><br>
+      <input type="number" id="fveil" name="fveil"><br>
+      
+      <label for="fplant">plant?</label><br>
+      <input type="radio" id="bakeberry" name="fplant" value="bakeberry">
+      <label for="bakeberry">bakeberry</label><br>
+      <input type="radio" id="queenbeet" name="fplant" value="queenbeet">
+      <label for="bakeberry">queenbeet</label><br>
+      <input type="radio" id="duketater" name="fplant" value="duketater">
+      <label for="bakeberry">duketater</label><br>
+      
+      <input type="submit" value="Submit"><br><br>
     </form>
+    
+    <h1 id="harvest" hidden=true>Max harvestable cookies: <span id="harvestableCookies"></span></h1>
+    <h1 id="idleTime" hidden=true>Equal to: <span id="idleD">d</span>, <span id="idleH">h</span>, <span id="idleM">m</span>, <span id="idleS">s</span> worth of idle CPS.</h1>
+    
+    <script>
+    	const details = document.getElementById("enterDetails");
+        const harvestableCookies = document.getElementById("harvestableCookies");
+        const idleD = document.getElementById("idleD");
+        const idleH = document.getElementById("idleH");
+        const idleM = document.getElementById("idleM");
+        const idleS = document.getElementById("idleS");
+        const harvestTXT = document.getElementById("harvest");
+        const timeIdling = document.getElementById("idleTime");
+        details.addEventListener("submit", function(event){
+			event.preventDefault();
+            var rawCPS = document.getElementById("frawcps").value;
+            var bankedCookies = document.getElementById("fbankedcookies").value;
+            var lowestBuildingCount = document.getElementById("flowbuild").value;
+            var farmL = document.getElementById("fgardenlevel").value;
+            var hasGS = document.getElementById("hasGS").checked;
+            var gsMult = document.getElementById("fgswitch").value;
+            var hasVeil = document.getElementById("hasVEIL").checked;
+            var veilMult = document.getElementById("fveil").value;
+            var bakeberryChecked = document.forms['enterDetails']['bakeberry'].checked;
+            var queenbeetChecked = document.forms['enterDetails']['queenbeet'].checked;
+            var duketaterChecked = document.forms['enterDetails']['duketater'].checked;
+            var farmSquares;
+            
+            harvestTXT.hidden = false;
+            timeIdling.hidden = false;
+            
+            if(farmL == 1){
+				farmSquares = 4;
+			} else if(farmL == 2){
+				farmSquares = 6;
+			} else if(farmL == 3){
+				farmSquares = 9;
+			} else if(farmL == 4){
+				farmSquares = 12;
+			} else if(farmL == 5){
+				farmSquares = 16;
+			} else if(farmL == 6){
+				farmSquares = 20;
+			} else if(farmL == 7){
+				farmSquares = 25;
+			} else if(farmL == 8){
+				farmSquares = 30;
+			} else if(farmL == 9){
+				farmSquares = 36;
+			}
+            if(hasGS){
+				gsMult = gsMult;
+			} else {
+				gsMult = 1;
+			}
+            if(hasVeil){
+				veilMult = veilMult;
+			} else {
+				veilMult = 1;
+			}
+            
+			var totalGained = 0;
+            if(bakeberryChecked){
+            	for(i = 0; i < farmSquares; i++){
+					totalGained += Math.min((bankedCookies * 0.03), (rawCPS * 1800 * veilMult * gsMult));
+				}
+				harvestableCookies.innerHTML = Math.floor(totalGained);
+            } else if(queenbeetChecked){
+				for(i = 0; i < farmSquares; i++){
+					totalGained += Math.min((bankedCookies * 0.04), (rawCPS * 3600 * veilMult * gsMult));
+				}
+				harvestableCookies.innerHTML = Math.floor(totalGained);
+			} else if(duketaterChecked){
+				for(i = 0; i < farmSquares; i++){
+					totalGained += Math.min((bankedCookies * 0.08), (rawCPS * 7200 * veilMult * gsMult));
+				}
+				harvestableCookies.innerHTML = Math.floor(totalGained);
+			} else {
+				harvestableCookies.innerHTML = "You didnt select a plant bozo"
+			}
+            
+            var timeInSeconds = totalGained/(rawCPS * gsMult * veilMult);
+            var days = Math.floor(timeInSeconds / 86400);
+            var hours = Math.floor((timeInSeconds / 3600) % 24);
+            var minutes = Math.floor((timeInSeconds / 60) % 60);
+            var seconds = Math.floor((timeInSeconds) % 60);
+            var milliseconds = Math.floor((timeInSeconds * 1000) % 1000);
+            
+            idleD.innerHTML = days + "d";
+            idleH.innerHTML = hours + "h";
+            idleM.innerHTML = minutes + "m";
+            idleS.innerHTML = (seconds + (milliseconds/1000)) + "s";
+            
+            console.log(hasGS)
+            console.log(hasVeil)
+		})
+    </script>
   </body>
 </html>
